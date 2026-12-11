@@ -1,0 +1,181 @@
+{
+  "info": {
+    "_postman_id": "ca9d72a8-0f08-4de1-a6a7-8aef3b9d7251",
+    "name": "Blog REST API",
+    "description": "Spring Boot Blog API: health check, CRUD, validation and error examples.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "postId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/actuator/health",
+            "description": "Returns the application health status."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blog Posts - CRUD",
+      "item": [
+        {
+          "name": "Create post",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/posts",
+            "description": "Creates a post. Saves its ID in the collection variable postId.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Learning Spring Boot\",\n  \"content\": \"This is my first blog post created from Postman.\",\n  \"author\": \"Ada Lovelace\",\n  \"published\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created', function () { pm.response.to.have.status(201); });",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('postId', body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List posts (page 0, size 10)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/posts?page=0&size=10",
+            "description": "Returns a paginated collection."
+          }
+        },
+        {
+          "name": "Get post by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/posts/{{postId}}",
+            "description": "Uses the ID saved by Create post."
+          }
+        },
+        {
+          "name": "Update post",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/posts/{{postId}}",
+            "description": "Replaces all editable fields on the post.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Learning Spring Boot - Updated\",\n  \"content\": \"I updated this post using the PUT endpoint.\",\n  \"author\": \"Ada Lovelace\",\n  \"published\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Updated', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete post",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/posts/{{postId}}",
+            "description": "Deletes the created post."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Deleted', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Validation and errors",
+      "item": [
+        {
+          "name": "Validation error example",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/posts",
+            "description": "Expected: HTTP 400 and field-level validation messages.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"content\": \"\",\n  \"author\": \"\",\n  \"published\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Not found example",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/posts/999999",
+            "description": "Expected: HTTP 404 when this ID does not exist."
+          }
+        }
+      ]
+    }
+  ]
+}
